@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Catálogo</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f5f5f7;
+}
+
+/* HEADER */
+.header {
+    text-align: center;
+    padding: 20px;
+    font-size: 22px;
+    font-weight: bold;
+    background: white;
+    border-bottom: 1px solid #ddd;
+}
+
+/* GRID */
+.consolas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    padding: 15px;
+}
+
+/* BOTÓN (SIN FONDO) */
+.btn {
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 20px;
+    transition: 0.25s;
+}
+
+/* IMAGEN */
+.btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* o cover si quieres llenar todo */
+    transition: 0.25s;
+}
+
+/* EFECTO HOVER */
+.btn:hover img {
+    transform: scale(1.08);
+}
+
+/* EFECTO CLICK */
+.btn:active img {
+    transform: scale(0.95);
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+    .consolas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+🎮 Selecciona Consola
+</div>
+
+<div class="consolas">
+
+<a href="juegos.html?consola=ps5" class="btn">
+    <img src="imagenes/ps5.png">
+</a>
+
+<a href="juegos.html?consola=ps4" class="btn">
+    <img src="imagenes/ps4.png">
+</a>
+
+<a href="juegos.html?consola=xboxone" class="btn">
+    <img src="imagenes/xboxone.png">
+</a>
+
+<a href="juegos.html?consola=xboxseries" class="btn">
+    <img src="imagenes/xboxseriesx.png">
+</a>
+
+<a href="juegos.html?consola=switch" class="btn">
+    <img src="imagenes/switch.png">
+</a>
+
+<a href="juegos.html?consola=switch2" class="btn">
+    <img src="imagenes/switch2.png">
+</a>
+
+</div>
+
+</body>
+</html>

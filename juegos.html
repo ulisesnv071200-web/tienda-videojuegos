@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juegos</title>
+
+<style>
+
+body { margin:0; font-family:Arial; background:#f5f5f7; }
+
+/* HEADER */
+.header { padding:15px; background:white; }
+
+/* BUSCADOR */
+.buscador {
+    margin-top:10px;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    width:100%;
+}
+
+/* BOTONES */
+.categorias {
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+    overflow-x:auto;
+}
+
+.categorias button {
+    padding:8px 15px;
+    border-radius:20px;
+    border:none;
+    background:#e0e0e0;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.2s;
+}
+
+.categorias button:hover { transform:scale(1.08); }
+
+.categorias button.activo {
+    background:black;
+    color:white;
+    transform:scale(1.08);
+}
+
+/* GRID */
+.container {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    padding:15px;
+}
+
+/* CARD */
+.card {
+    background:white;
+    border-radius:15px;
+    padding:10px;
+    text-align:center;
+    opacity:0;
+    transform:translateY(15px);
+    animation:fadeIn 0.4s ease forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity:1; transform:translateY(0); }
+}
+
+.card:hover {
+    transform:translateY(-6px) scale(1.02);
+    box-shadow:0 10px 20px rgba(0,0,0,0.2);
+}
+
+/* IMAGEN */
+.imagen { perspective:1000px; }
+
+.inner {
+    position:relative;
+    height:220px;
+    transform-style:preserve-3d;
+    transition:0.6s;
+}
+
+.imagen.volteado .inner { transform:rotateY(180deg); }
+
+.front, .back {
+    position:absolute;
+    width:100%;
+    height:100%;
+    backface-visibility:hidden;
+}
+
+.back { transform:rotateY(180deg); }
+
+img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+img:hover { transform:scale(1.05); }
+
+/* ZOOM */
+.overlay {
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.8);
+    z-index:1000;
+}
+
+.img-grande {
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    margin:auto;
+    max-width:90%;
+    max-height:90%;
+    z-index:1001;
+    border-radius:15px;
+    display:block;
+    box-shadow:0 30px 60px rgba(0,0,0,0.6);
+}
+
+.cerrar {
+    position:fixed;
+    top:20px;
+    right:20px;
+    color:white;
+    font-size:25px;
+    z-index:1002;
+    cursor:pointer;
+}
+
+/* TEXTO */
+.nombre { font-size:13px; margin-top:10px; }
+.precio { font-weight:bold; }
+.nuevo { color:green; }
+.usado { color:orange; }
+
+@media(max-width:600px){
+    .container { grid-template-columns:repeat(2,1fr); }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div onclick="history.back()">⬅ Volver</div>
+
+    <input id="buscador" class="buscador" placeholder="Buscar..." oninput="filtrar()">
+
+    <div class="categorias">
+        <button onclick="setCategoria('todas',this)" class="activo">Todas</button>
+        <button onclick="setCategoria('terror',this)">Terror</button>
+        <button onclick="setCategoria('peleas',this)">Peleas</button>
+        <button onclick="setCategoria('aventura',this)">Aventura</button>
+        <button onclick="setCategoria('disparos',this)">Disparos</button>
+        <button onclick="setCategoria('deportes',this)">Deportes</button>
+        <button onclick="setCategoria('carreras',this)">Carreras</button>
+        <button onclick="setCategoria('rol',this)">Rol</button>
+    </div>
+</div>
+
+<div id="contenedor" class="container"></div>
+
+<script>
+
+const params = new URLSearchParams(window.location.search);
+const consola = params.get("consola");
+
+let juegos = [];
+let categoriaActual = "todas";
+
+/* NUEVO */
+let pagina = 0;
+const porPagina = 20;
+let juegosFiltrados = [];
+
+/* DETECTAR */
+function detectar(nombre){
+    nombre = nombre.toLowerCase();
+
+    if(nombre.includes("ps5")) return "ps5";
+    if(nombre.includes("ps4")) return "ps4";
+    if(nombre.includes("xbox one") || nombre.includes(" one ")) return "xboxone";
+    if(nombre.includes("series")) return "xboxseries";
+    if(nombre.includes("switch 2")) return "switch2";
+    if(nombre.includes("switch")) return "switch";
+
+    return "";
+}
+
+/* CSV */
+fetch("juegos.csv")
+.then(res=>res.text())
+.then(data=>{
+
+    const filas = data.split("\n").slice(1);
+
+    filas.forEach(fila=>{
+
+        if(!fila.trim()) return;
+
+        const col = fila.split(",");
+
+        let nombre = col[0]?.trim();
+        let precio = col[1]?.trim();
+        let categoria = col[2]?.trim().toLowerCase() || "";
+
+        if(!nombre || !precio) return;
+
+        let consolaJuego = detectar(nombre);
+
+        if(consola === "xboxseries"){
+            if(!(consolaJuego === "xboxseries" || consolaJuego === "xboxone")) return;
+        } else {
+            if(consola && consolaJuego !== consola) return;
+        }
+
+        juegos.push({
+            nombre,
+            precio,
+            categoria,
+            esUsado: nombre.toLowerCase().includes("usado")
+        });
+    });
+
+    juegos.sort((a,b)=>a.nombre.localeCompare(b.nombre));
+
+    mostrar();
+});
+
+/* MOSTRAR */
+function mostrar(){
+
+    const cont = document.getElementById("contenedor");
+    const texto = document.getElementById("buscador").value.toLowerCase();
+
+    pagina = 0;
+    cont.innerHTML = "";
+
+    juegosFiltrados = juegos.filter(j => {
+        if(categoriaActual !== "todas" && !j.categoria.includes(categoriaActual)) return false;
+        if(!j.nombre.toLowerCase().includes(texto)) return false;
+        return true;
+    });
+
+    cargarMas();
+}
+
+/* CARGA PRO */
+function cargarMas(){
+
+    const cont = document.getElementById("contenedor");
+
+    let inicio = pagina * porPagina;
+    let fin = inicio + porPagina;
+
+    let nuevos = juegosFiltrados.slice(inicio, fin);
+
+    nuevos.forEach((j,i)=>{
+
+        let base = j.nombre.toLowerCase()
+            .replace(/nuevo|usado|caja/gi,"")
+            .replace(/[^a-z0-9]/g,"");
+
+        const div = document.createElement("div");
+        div.className = "card";
+
+        div.style.animationDelay = (i * 0.03) + "s";
+
+        div.innerHTML = `
+            <div class="imagen" onclick="voltear(this)">
+                <div class="inner">
+                    <div class="front">
+                        <img src="imagenes/${base}.jpg" loading="lazy" ondblclick="zoom(this)">
+                    </div>
+                    <div class="back">
+                        <img src="imagenes/${base}_back.jpg" loading="lazy" ondblclick="zoom(this)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="nombre">${j.nombre}</div>
+            <div class="precio ${j.esUsado?'usado':'nuevo'}">$${j.precio}</div>
+        `;
+
+        cont.appendChild(div);
+    });
+
+    pagina++;
+}
+
+/* SCROLL INFINITO */
+window.addEventListener("scroll", () => {
+    if(window.innerHeight + window.scrollY >= document.body.offsetHeight - 200){
+        cargarMas();
+    }
+});
+
+/* FILTROS */
+function setCategoria(cat,btn){
+    categoriaActual = cat;
+    document.querySelectorAll(".categorias button").forEach(b=>b.classList.remove("activo"));
+    btn.classList.add("activo");
+    mostrar();
+}
+
+function filtrar(){ mostrar(); }
+
+/* VOLTEAR */
+function voltear(el){
+    el.classList.toggle("volteado");
+}
+
+/* ZOOM */
+function zoom(img){
+
+    const overlay = document.createElement("div");
+    overlay.className = "overlay";
+
+    const grande = document.createElement("img");
+    grande.src = img.src;
+    grande.className = "img-grande";
+
+    const cerrar = document.createElement("div");
+    cerrar.className = "cerrar";
+    cerrar.innerHTML = "✕";
+
+    overlay.onclick = cerrarTodo;
+    cerrar.onclick = cerrarTodo;
+
+    document.body.appendChild(overlay);
+    document.body.appendChild(grande);
+    document.body.appendChild(cerrar);
+}
+
+function cerrarTodo(){
+    document.querySelector(".overlay")?.remove();
+    document.querySelector(".img-grande")?.remove();
+    document.querySelector(".cerrar")?.remove();
+}
+
+</script>
+
+</body>
+</html>
